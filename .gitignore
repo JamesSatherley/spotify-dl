@@ -1,0 +1,28 @@
+# Credentials — never commit these
+.env
+.spotify_token_cache
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+src/__pycache__/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# App runtime files
+temp/
+failures.csv
+
+# Editor
+.claude/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Windows
+desktop.ini

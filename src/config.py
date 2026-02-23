@@ -28,6 +28,7 @@ BAR_WIDTH = 42         # character width of the progress bar
 # Paths  (all relative to wherever you run download.py from)
 # ---------------------------------------------------------------------------
 
+OUTPUT_DIR    = 'downloads'     # parent folder for all downloaded playlists
 TEMP_DIR      = 'temp'          # yt-dlp intermediate / partial files + run log
 FAILURES_FILE = 'failures.csv'  # failed tracks, in playlist CSV format (re-runnable)
 

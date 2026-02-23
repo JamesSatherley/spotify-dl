@@ -5,7 +5,7 @@ import random
 from datetime import datetime
 from pathlib import Path
 
-from .config import REMOVE_PLAYLIST_CSV_ON_COMPLETION, REMOVE_TEMP_ON_COMPLETION, TEMP_DIR
+from .config import OUTPUT_DIR, REMOVE_PLAYLIST_CSV_ON_COMPLETION, REMOVE_TEMP_ON_COMPLETION, TEMP_DIR
 from .core import download_track, load_playlist, log_failure, log_write, pause
 from .display import (
     BOLD, RED, RESET, YELLOW, GREEN,
@@ -88,8 +88,8 @@ def main() -> None:
             sys.exit(1)
         log_write(log_file, f"         {len(tracks)} tracks loaded")
 
-    output_dir = Path(name)
-    output_dir.mkdir(exist_ok=True)
+    output_dir = Path(OUTPUT_DIR) / name
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     log_write(log_file, f"Output   ./{output_dir}/")
     log_write(log_file, "─" * 56)

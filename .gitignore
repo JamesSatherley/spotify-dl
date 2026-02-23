@@ -14,8 +14,10 @@ venv/
 env/
 
 # App runtime files
+downloads/
 temp/
 failures.csv
+*.csv
 
 # Editor
 .claude/

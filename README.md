@@ -72,7 +72,7 @@ You can also run it as a module if you prefer:
 python -m src https://open.spotify.com/playlist/...
 ```
 
-Tracks are saved into a folder named after the playlist. A timestamped log of the full run is written to `temp/logs/` while it's running - it captures every download attempt, any errors, and the final result. The temp folder is cleaned up automatically when the run finishes.
+Tracks are saved into `downloads/<playlist name>/`. A timestamped log of the full run is written to `temp/logs/` while it's running - it captures every download attempt, any errors, and the final result. The temp folder is cleaned up automatically when the run finishes.
 
 ---
 

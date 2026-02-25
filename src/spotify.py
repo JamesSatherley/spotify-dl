@@ -100,14 +100,14 @@ def _get_client() -> spotipy.Spotify:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _extract_id(url_or_id: str) -> str:
-    """Pull the playlist ID from a Spotify URL, URI, or raw ID."""
-    m = re.search(r'playlist[/:]([A-Za-z0-9]+)', url_or_id)
+def _extract_id(url_or_id: str, kind: str = 'playlist') -> str:
+    """Pull the ID from a Spotify URL, URI, or raw ID."""
+    m = re.search(rf'{kind}[/:]([A-Za-z0-9]+)', url_or_id)
     if m:
         return m.group(1)
     if re.match(r'^[A-Za-z0-9]{22}$', url_or_id):
         return url_or_id
-    raise ValueError(f"Cannot parse a Spotify playlist ID from: {url_or_id!r}")
+    raise ValueError(f"Cannot parse a Spotify {kind} ID from: {url_or_id!r}")
 
 
 def _safe_name(text: str) -> str:
@@ -144,12 +144,17 @@ def _batch_get(sp: spotipy.Spotify, endpoint: str, ids: list[str], batch_size: i
 # ---------------------------------------------------------------------------
 
 def is_spotify_input(arg: str) -> bool:
-    """Return True if the argument looks like a Spotify URL, URI, or playlist ID."""
+    """Return True if the argument looks like a Spotify URL, URI, or ID."""
     return (
         'spotify.com' in arg
         or arg.startswith('spotify:')
         or bool(re.match(r'^[A-Za-z0-9]{22}$', arg))
     )
+
+
+def is_album_input(arg: str) -> bool:
+    """Return True if the argument is specifically a Spotify album URL or URI."""
+    return '/album/' in arg or arg.startswith('spotify:album:')
 
 
 def fetch_playlist(url_or_id: str, log_file=None) -> tuple[str, list[dict]]:
@@ -308,6 +313,69 @@ def fetch_playlist(url_or_id: str, log_file=None) -> tuple[str, list[dict]]:
         for r in rows
     ]
     return playlist_name, tracks
+
+
+def fetch_album(url_or_id: str, log_file=None) -> tuple[str, list[dict]]:
+    """
+    Fetch all tracks from a Spotify album.
+    Returns (folder_name, tracks) where folder_name is 'Artist - Album'
+    and tracks is ready for the download pipeline.
+    """
+    def _log(msg: str) -> None:
+        if log_file:
+            log_write(log_file, f"Spotify  {msg}")
+
+    try:
+        sp = _get_client()
+    except BaseException as e:
+        _log(f"ERROR getting Spotify client: {e}")
+        raise
+
+    try:
+        album_id = _extract_id(url_or_id, kind='album')
+    except BaseException as e:
+        _log(f"ERROR parsing album ID from {url_or_id!r}: {e}")
+        raise
+    _log(f"album ID: {album_id}")
+
+    try:
+        meta        = sp.album(album_id)
+        album_name  = _safe_name(meta['name'])
+        album_artist = _safe_name(meta['artists'][0]['name']) if meta['artists'] else 'Unknown'
+    except BaseException as e:
+        _log(f"ERROR fetching album metadata: {e}")
+        raise
+    _log(f"album: {album_artist} — {album_name}")
+
+    _log("fetching track list...")
+    try:
+        with _spinner("Fetching track list", lambda: f"track list — {len(raw_items)} tracks"):
+            raw_items = []
+            offset    = 0
+            while True:
+                page = sp._get(f"albums/{album_id}/tracks", limit=50, offset=offset)
+                for item in (page.get('items') or []):
+                    if item:
+                        raw_items.append(item)
+                if not page.get('next'):
+                    break
+                offset += 50
+    except BaseException as e:
+        _log(f"ERROR fetching track list: {e}")
+        raise
+    _log(f"track list: {len(raw_items)} tracks")
+
+    tracks = [
+        {
+            'name':        t['name'],
+            'artist':      ', '.join(a['name'] for a in t['artists']),
+            'duration_ms': t.get('duration_ms', 0),
+        }
+        for t in raw_items
+    ]
+
+    folder_name = f"{album_artist} - {album_name}"
+    return folder_name, tracks
 
 
 def _debug_csv(csv_path: Path, rows: int = 3) -> None:

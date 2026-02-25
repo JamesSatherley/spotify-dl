@@ -11,7 +11,7 @@ from .display import (
     BOLD, RED, RESET, YELLOW, GREEN,
     init_bar, print_header, print_summary, print_track_start, update_track_done,
 )
-from .spotify import fetch_playlist, is_spotify_input
+from .spotify import fetch_album, fetch_playlist, is_album_input, is_spotify_input
 
 
 def _run_pass(
@@ -49,9 +49,10 @@ def _run_pass(
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print(f"Usage:   {BOLD}python download.py <playlist_name_or_spotify_url>{RESET}")
+        print(f"Usage:   {BOLD}python download.py <playlist_name_or_spotify_url_or_album_url>{RESET}")
         print(f"Example: python download.py playlist_1")
         print(f"Example: python download.py https://open.spotify.com/playlist/...")
+        print(f"Example: python download.py https://open.spotify.com/album/...")
         print(f"Retry:   python download.py failures")
         sys.exit(1)
 
@@ -68,10 +69,15 @@ def main() -> None:
         tmp_log = logs_dir / f"run_{dt_str}.log"
         log_write(tmp_log, f"Source   Spotify: {arg}")
         try:
-            name, tracks = fetch_playlist(arg, tmp_log)
+            if is_album_input(arg):
+                name, tracks = fetch_album(arg, tmp_log)
+                label = f"album"
+            else:
+                name, tracks = fetch_playlist(arg, tmp_log)
+                label = f"playlist"
             log_file = logs_dir / f"{name}_{dt_str}.log"
             tmp_log.rename(log_file)
-            print(f"{GREEN}{BOLD}Fetched:{RESET} {name}  ({len(tracks)} tracks)  →  {name}.csv\n")
+            print(f"{GREEN}{BOLD}Fetched:{RESET} {name}  ({len(tracks)} tracks)\n")
         except BaseException as e:
             log_write(tmp_log, f"ERROR    {e}")
             print(f"{RED}{e}{RESET}")

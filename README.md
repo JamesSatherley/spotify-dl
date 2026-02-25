@@ -1,6 +1,6 @@
 # spotify-dl
 
-Download your Spotify playlists as MP3s. Point it at a playlist URL, a playlist ID, or a local CSV export - it searches YouTube for each track, filters out live versions and covers, and saves everything neatly into a folder named after the playlist.
+Download your Spotify playlists and albums as MP3s. Point it at a playlist URL, an album URL, a playlist ID, or a local CSV export - it searches YouTube for each track, filters out live versions and covers, and saves everything neatly into a folder.
 
 Failed tracks are automatically retried once. Anything that still doesn't make it gets written to `failures.csv` in a format you can feed straight back in.
 
@@ -53,10 +53,13 @@ The first time you run the app, a browser window will open asking you to authori
 ## Usage
 
 ```bash
-# Download by Spotify playlist URL
+# Download a playlist
 python download.py https://open.spotify.com/playlist/37i9dQZEVXbMDoHDwVN2tF
 
-# Or just paste the playlist ID
+# Download an album
+python download.py https://open.spotify.com/album/4LH4d3cOWNNsVw41Gqt2kv
+
+# Or just paste the playlist/album ID
 python download.py 37i9dQZEVXbMDoHDwVN2tF
 
 # Use a local CSV exported from Exportify (no Spotify credentials needed)
@@ -72,7 +75,7 @@ You can also run it as a module if you prefer:
 python -m src https://open.spotify.com/playlist/...
 ```
 
-Tracks are saved into `downloads/<playlist name>/`. A timestamped log of the full run is written to `temp/logs/` while it's running - it captures every download attempt, any errors, and the final result. The temp folder is cleaned up automatically when the run finishes.
+Playlists are saved into `downloads/<playlist name>/`. Albums are saved into `downloads/<Artist> - <Album>/`. A timestamped log of the full run is written to `temp/logs/` while it's running - it captures every download attempt, any errors, and the final result. The temp folder is cleaned up automatically when the run finishes.
 
 ---
 
